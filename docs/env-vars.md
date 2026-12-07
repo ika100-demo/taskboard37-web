@@ -8,6 +8,7 @@ Configuration is read exclusively from environment variables. Defaults below are
 |---|---|---|
 | `PORT` | `3000` | HTTP port the server listens on. |
 | `NODE_ENV` | `production` (in the image) | Node environment. |
+| `API_URL` | _(unset — the list shows the load error and a submit shows the save error)_ | Base URL of the Task API, server side only, read per request. Set by the gitops repo to `http://taskboard37-api`. |
 
 ## Observability
 
