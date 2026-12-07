@@ -24,18 +24,21 @@ tasks:
     covers: [AC-001.3, AC-001.4, AC-001.5, AC-001.7]
     parallel_safe: true
     depends_on: [t1, t2]
+    done: true
   - id: t4
     title: Add the TaskForm client component
     files: [app/_components/task-form.tsx]
     covers: [AC-001.2, AC-001.3, AC-001.4, AC-001.5, AC-001.7]
     parallel_safe: true
     depends_on: [t2]
+    done: true
   - id: t5
     title: Add the TaskList server component
     files: [app/_components/task-list.tsx]
     covers: [AC-001.1, AC-001.2, AC-001.6]
     parallel_safe: true
     depends_on: [t1, t2]
+    done: true
   - id: t6
     title: Replace the welcome page with the task page
     files: [app/page.tsx, app/globals.css, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts]
