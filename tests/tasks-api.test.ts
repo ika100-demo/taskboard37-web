@@ -89,9 +89,44 @@ describe("listTasks", () => {
     expect(init.cache).toBe("no-store");
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
+
+  it("AC-001.6 limits the request to 3 seconds", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockResolvedValue(json(200, []));
+    const { listTasks } = await api();
+    await listTasks();
+    expect(timeout).toHaveBeenCalledWith(3000);
+    timeout.mockRestore();
+  });
 });
 
 describe("createTask", () => {
+  it("AC-001.7 limits the request to 3 seconds", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockResolvedValue(json(201, task("Buy milk")));
+    const { createTask } = await api();
+    await createTask({ title: "Buy milk", due_date: null });
+    expect(timeout).toHaveBeenCalledWith(3000);
+    timeout.mockRestore();
+  });
+
+  it("AC-001.5 treats a 422 whose detail is not a non-empty array as unavailable", async () => {
+    const { createTask } = await api();
+    const unavailable = { ok: false, kind: "unavailable" };
+    fetchMock.mockResolvedValueOnce(json(422, { detail: [] }));
+    expect(await createTask({ title: "x", due_date: null })).toEqual(unavailable);
+    fetchMock.mockResolvedValueOnce(json(422, { detail: "bad" }));
+    expect(await createTask({ title: "x", due_date: null })).toEqual(unavailable);
+    fetchMock.mockResolvedValueOnce(new Response("<html>", { status: 422 }));
+    expect(await createTask({ title: "x", due_date: null })).toEqual(unavailable);
+  });
+
+  it("AC-001.5 treats a 201 with a due_date of the wrong type as unavailable", async () => {
+    fetchMock.mockResolvedValue(json(201, { ...task("x"), due_date: 20270115 }));
+    const { createTask } = await api();
+    expect(await createTask({ title: "x", due_date: null })).toEqual({ ok: false, kind: "unavailable" });
+  });
+
   it("AC-001.3 posts exactly title and due_date as JSON and returns the created task", async () => {
     const created = task("Buy milk", "2027-01-15");
     fetchMock.mockResolvedValue(json(201, created));

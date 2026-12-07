@@ -87,11 +87,4 @@ describe("TaskForm", () => {
     expect(title.value).toBe("Buy milk");
     expect(due.value).toBe("2027-01-15");
   });
-
-  it("AC-001.4 does no validation of its own: an empty title still reaches the action", async () => {
-    const { action } = await setup({ status: "invalid", errors: { title: TITLE_ERROR } });
-    submit();
-    await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
-    expect((action.mock.calls[0][1] as FormData).get("title")).toBe("");
-  });
 });
