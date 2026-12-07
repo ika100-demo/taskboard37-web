@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("home page renders with its landmarks", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "taskboard37-web" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("main")).toHaveAttribute("id", "main-content");
   await expect(page.getByRole("contentinfo")).toBeVisible();
@@ -10,7 +10,7 @@ test("home page renders with its landmarks", async ({ page }) => {
 
 test("the health endpoint is linked and answers", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Check health" })).toHaveAttribute("href", "/api/health");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Health" })).toHaveAttribute("href", "/api/health");
   expect((await request.get("/api/health")).ok()).toBeTruthy();
 });
 
